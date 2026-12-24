@@ -1,4 +1,9 @@
 export const total=e=>e.cycles*e.phases.reduce((a,x)=>a+x.s,0);
+export const REST=30;
+export function intro(e,first){
+  const head=first?'Здравствуйте. Устройтесь удобно, расслабьте плечи. Первое упражнение':`Хорошо. Отдохните ${REST} секунд. Следующее упражнение`;
+  return `${head}: ${e.name}. ${e.how} ${e.care}`.trim();
+}
 export function at(e,t){
   if(t>=total(e))return null;
   const len=total(e)/e.cycles, cycle=Math.floor(t/len);

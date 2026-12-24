@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import{EXERCISES}from'../js/exercises.js';
-import{total,at,measure,judge,coach,average,NOTES}from'../js/engine.js';
+import{total,at,measure,judge,coach,average,NOTES,intro,REST}from'../js/engine.js';
 const pose=({y=.5,dy=0,nose=.3,half=.2,vis=1}={})=>{const l=[];l[0]={x:.5,y:nose,visibility:vis};l[11]={x:.5+half,y:y+dy,visibility:vis};l[12]={x:.5-half,y,visibility:vis};return l;};
 const base=measure(pose());
 test('10 упражнений с уникальными id',()=>{assert.equal(EXERCISES.length,10);assert.equal(new Set(EXERCISES.map(e=>e.id)).size,10);});
@@ -17,4 +17,5 @@ test('замечания по позе',()=>{
   for(const k of['lost','far','tilt','shoulders','slouch'])assert.ok(NOTES[k]);
 });
 test('замечания не сыплются подряд',()=>{const c=coach(1,5);assert.equal(c('tilt',0),null);assert.equal(c('tilt',1),'tilt');assert.equal(c('tilt',3),null);assert.equal(c('tilt',6),'tilt');});
+test('здороваемся только в начале урока',()=>{assert.equal(REST,30);assert.match(intro(EXERCISES[0],true),/^Здравствуйте/);for(const e of EXERCISES.slice(1))assert.doesNotMatch(intro(e,false),/Здравствуйте/);});
 test('калибровка усредняет',()=>{assert.equal(average([]),null);assert.ok(Math.abs(average([base,base]).w-base.w)<1e-9);});

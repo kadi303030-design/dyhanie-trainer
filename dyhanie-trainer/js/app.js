@@ -1,7 +1,7 @@
 import{EXERCISES}from'./exercises.js';
-import{total,at,measure,judge,average,coach,NOTES}from'./engine.js';
+import{total,at,measure,judge,average,coach,intro,REST,NOTES}from'./engine.js';
 const $=id=>document.getElementById(id);
-let ex,run=0,stream,landmarker;
+let ex,run=0,stream,landmarker,skip=false;
 const show=id=>['home','card','run'].forEach(s=>$(s).hidden=s!==id);
 function say(text){
   if(!text||!window.speechSynthesis)return;
@@ -32,42 +32,56 @@ async function camera(){
   }
 }
 function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').hidden=true;window.speechSynthesis?.cancel();}
-async function start(){
-  stop();const id=run;show('run');$('title').textContent=ex.name;$('note').textContent='';
-  $('phase').textContent='Готовимся';say('Здравствуйте. Устройтесь удобно, расслабьте плечи. '+ex.how);
-  let watching=false;
+async function start(from){
+  stop();const id=run;skip=false;show('run');
+  let i=from,watching=false,tip,samples,base,t0,last,notes,ready,wait,seen=0;
+  function begin(first){
+    ex=EXERCISES[i];$('title').textContent=`${i+1} из ${EXERCISES.length}. ${ex.name}`;$('note').textContent='';
+    tip=coach();samples=[];base=null;t0=null;last='';notes=0;
+    wait=first?Math.max(8000,ex.how.length*85):REST*1000;ready=performance.now()+wait;
+    $('phase').textContent='Готовимся';say(intro(ex,first));
+  }
+  begin(true);
   if($('cam').checked){try{await camera();watching=true;}catch{if(id===run)$('note').textContent='Камера или модель недоступны. Занимаемся без контроля.';}}
   if(id!==run){stream?.getTracks().forEach(t=>t.stop());return;}
   let lock;try{lock=await navigator.wakeLock?.request('screen')}catch{}
-  const tip=coach(),samples=[];let base=null,t0=null,last='',seen=0,notes=0;
-  const ready=performance.now()+Math.max(8000,ex.how.length*85);
+  ready=performance.now()+wait;
+  function next(){
+    if(i+1<EXERCISES.length){i++;begin(false);return true;}
+    stop();lock?.release();history();$('phase').textContent='Урок окончен';$('note').textContent='';
+    say('Урок окончен. Вы хорошо поработали. Подышите спокойно и не спешите вставать.');return false;
+  }
   const tick=now=>{
     if(id!==run){lock?.release();return;}
+    if(skip){skip=false;if(!next())return;}
     let m=null;
     if(watching&&now-seen>200){seen=now;
       const v=$('video');m=measure(landmarker.detectForVideo(v,now).landmarks[0],v.videoWidth/v.videoHeight);
-      if(t0===null){if(m)samples.push(m);}
-      else{const code=tip(judge(m,base),now/1000);
+      if(t0===null){if(m&&now>ready-5000)samples.push(m);}
+      else{base??=m;const bad=judge(m,base),code=tip(bad,now/1000);
         if(code){notes++;$('note').textContent=NOTES[code];say(NOTES[code]);}
-        else if(!judge(m,base))$('note').textContent='';}
+        else if(!bad)$('note').textContent='';}
     }
     if(t0===null){
-      if(now>=ready){base=average(samples.slice(-15));
-        if(watching&&!base){$('note').textContent=NOTES.lost;}else t0=now;}
+      $('phase').textContent=`Отдых ${Math.max(0,Math.ceil((ready-now)/1000))} с`;
+      if(now>=ready){base=average(samples.slice(-15));t0=now;}
     }else{
       const ph=at(ex,(now-t0)/1000);
       if(!ph){const h=read();h.push({name:ex.name,date:new Date().toLocaleDateString('ru'),notes});
         try{localStorage.setItem('hist',JSON.stringify(h.slice(-100)))}catch{}
-        stop();lock?.release();history();$('phase').textContent='Занятие окончено';
-        $('note').textContent=watching?`Замечаний: ${notes}`:'';say('Вы хорошо поработали. Подышите спокойно и не спешите вставать.');return;}
-      if(ph.key!==last){last=ph.key;$('phase').textContent=ph.t||'Выдох';
-        if(ph.s>=2&&!(speechSynthesis?.speaking))say(ph.t);}
-      const scale=ph.k==='in'?.45+.55*ph.part:ph.k==='out'?1-.55*ph.part:null;
-      if(scale&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('orb').style.transform=`scale(${scale})`;
+        if(!next())return;}
+      else{
+        if(ph.key!==last){last=ph.key;$('phase').textContent=ph.t||'Выдох';
+          if(ph.s>=2&&!window.speechSynthesis?.speaking)say(ph.t);}
+        const scale=ph.k==='in'?.45+.55*ph.part:ph.k==='out'?1-.55*ph.part:null;
+        if(scale&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('orb').style.transform=`scale(${scale})`;
+      }
     }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
-$('start').onclick=start;$('back').onclick=()=>show('home');$('stop').onclick=()=>{stop();show('home');};
+$('start').onclick=()=>start(EXERCISES.indexOf(ex));
+$('all').onclick=()=>{if(!$('ok').checked){alert('Сначала отметьте, что прочитали предупреждение.');return;}start(0);};
+$('skip').onclick=()=>skip=true;$('back').onclick=()=>show('home');$('stop').onclick=()=>{stop();show('home');};
 history();

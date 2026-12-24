@@ -18,10 +18,10 @@ video{width:100%;max-height:240px;object-fit:cover;border-radius:12px;transform:
 <section id="home"><h1>Дыхательная гимнастика с тренером</h1>
 <p>Это не замена врачу. Не занимайтесь при боли в груди, обострении болезни, после недавней операции без разрешения врача. Закружилась голова — остановитесь и дышите как обычно.</p>
 <label><input type="checkbox" id="ok"> Прочитано, противопоказаний у меня нет</label>
-<div id="list"></div><small id="hist"></small></section>
+<p><button id="all">Начать весь урок</button></p><div id="list"></div><small id="hist"></small></section>
 <section id="card" hidden><h2 id="name"></h2><p id="use"></p><p id="how"></p><p class="mute" id="miss"></p><p id="care"></p>
 <label><input type="checkbox" id="cam" checked> Контроль по камере</label><p>
 <button id="start">Начать занятие</button> <button id="back">К списку</button></p></section>
 <section id="run" hidden><h2 id="title"></h2><div id="stage"><div id="orb"></div><div id="phase" aria-live="polite"></div></div>
-<p id="note" aria-live="assertive"></p><video id="video" muted playsinline hidden></video><button id="stop">Остановить</button></section>
+<p id="note" aria-live="assertive"></p><video id="video" muted playsinline hidden></video><button id="skip">Пропустить упражнение</button> <button id="stop">Остановить урок</button></section>
 </main><script type="module" src="js/app.js"></script></body></html>
