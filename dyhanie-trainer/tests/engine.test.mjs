@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import{EXERCISES}from'../js/exercises.js';
+import{total,at,measure,judge,coach,average,NOTES}from'../js/engine.js';
+const pose=({y=.5,dy=0,nose=.3,half=.2,vis=1}={})=>{const l=[];l[0]={x:.5,y:nose,visibility:vis};l[11]={x:.5+half,y:y+dy,visibility:vis};l[12]={x:.5-half,y,visibility:vis};return l;};
+const base=measure(pose());
+test('10 упражнений с уникальными id',()=>{assert.equal(EXERCISES.length,10);assert.equal(new Set(EXERCISES.map(e=>e.id)).size,10);});
+test('фазы и тайминг каждого упражнения',()=>{for(const e of EXERCISES){assert.ok(e.phases.every(p=>p.s>0));assert.ok(total(e)>=30&&total(e)<=300,e.id);assert.equal(at(e,0).k,'in');assert.equal(at(e,total(e)),null);assert.ok(at(e,total(e)-.01));}});
+test('переход вдох-выдох',()=>{assert.equal(at(EXERCISES[0],3.9).k,'in');assert.equal(at(EXERCISES[0],4.1).k,'out');});
+test('замечания по позе',()=>{
+  assert.equal(judge(base,base),null);
+  assert.equal(judge(measure(pose({vis:.1})),base),'lost');
+  assert.equal(judge(measure(pose({half:.3})),base),'far');
+  assert.equal(judge(measure(pose({dy:.08})),base),'tilt');
+  assert.equal(judge(measure(pose({y:.44})),base),'shoulders');
+  assert.equal(judge(measure(pose({nose:.4})),base),'slouch');
+  for(const k of['lost','far','tilt','shoulders','slouch'])assert.ok(NOTES[k]);
+});
+test('замечания не сыплются подряд',()=>{const c=coach(1,5);assert.equal(c('tilt',0),null);assert.equal(c('tilt',1),'tilt');assert.equal(c('tilt',3),null);assert.equal(c('tilt',6),'tilt');});
+test('калибровка усредняет',()=>{assert.equal(average([]),null);assert.ok(Math.abs(average([base,base]).w-base.w)<1e-9);});

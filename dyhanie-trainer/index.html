@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Дыхание — личный тренер</title><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#eef3f4;--card:#fff;--ink:#17333b;--mute:#587078;--sea:#1f7a78;--air:#a9d8d3;--warn:#8a4b00;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2026;--card:#172d35;--ink:#e3f0f0;--mute:#9db5ba;--sea:#5cc4bc;--air:#24555a;--warn:#ffc27a;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:34rem;margin:auto;padding:16px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.2}
+button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:var(--sea);color:var(--bg);cursor:pointer}
+#list button{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);margin:8px 0}
+small,.mute{color:var(--mute);display:block}[hidden]{display:none!important}
+#stage{position:relative;height:260px;display:grid;place-items:center;text-align:center}
+#orb{position:absolute;width:230px;height:230px;border-radius:50%;background:var(--air);transform:scale(.45)}
+#phase{position:relative;font:28px Georgia,serif}
+video{width:100%;max-height:240px;object-fit:cover;border-radius:12px;transform:scaleX(-1)}
+#note{color:var(--warn);min-height:3em}
+</style></head><body><main>
+<section id="home"><h1>Дыхательная гимнастика с тренером</h1>
+<p>Это не замена врачу. Не занимайтесь при боли в груди, обострении болезни, после недавней операции без разрешения врача. Закружилась голова — остановитесь и дышите как обычно.</p>
+<label><input type="checkbox" id="ok"> Прочитано, противопоказаний у меня нет</label>
+<div id="list"></div><small id="hist"></small></section>
+<section id="card" hidden><h2 id="name"></h2><p id="use"></p><p id="how"></p><p class="mute" id="miss"></p><p id="care"></p>
+<label><input type="checkbox" id="cam" checked> Контроль по камере</label><p>
+<button id="start">Начать занятие</button> <button id="back">К списку</button></p></section>
+<section id="run" hidden><h2 id="title"></h2><div id="stage"><div id="orb"></div><div id="phase" aria-live="polite"></div></div>
+<p id="note" aria-live="assertive"></p><video id="video" muted playsinline hidden></video><button id="stop">Остановить</button></section>
+</main><script type="module" src="js/app.js"></script></body></html>
